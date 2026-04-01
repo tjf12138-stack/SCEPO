@@ -1,0 +1,137 @@
+# GraphQA Configuration Template
+# Copy this file to config.yaml and fill in your settings
+
+# Knowledge graph settings
+knowledge_graph:
+  # File path to your knowledge graph data (JSON/JSONL format)
+  data_path: "data/knowledge_graph.json"
+
+  # Path to save/load the built graph (pickle format)
+  graph_cache_path: "data/knowledge_graph.pkl"
+
+  # Relations to exclude (metadata that doesn't help reasoning)
+  excluded_relations:
+    - "ISBN"
+    - "拼音"
+    - "注音"
+    - "外文名"
+    - "邮政编码"
+    - "统一社会信用代码"
+    - "门票价格"
+    - "开放时间"
+
+  # Regex patterns to filter out bad values (weak conditions)
+  bad_value_patterns:
+    - '^\d+$'                          # Pure numbers
+    - '^[a-zA-Z0-9\s\W]+$'             # Only alphanumeric and symbols
+    - '^(无|未知|不详|待定|null)$'      # Placeholder values
+    - '^\d{2,4}(年|月|日|世纪).*$'      # Dates (weak conditions)
+    - '^\d+(\.\d+)?\s*(cm|kg|元|万).*$' # Measurements
+
+  # Sampling parameters
+  sampling:
+    goldilocks_min: 10      # Minimum degree for ideal nodes
+    goldilocks_max: 50      # Maximum degree for ideal nodes
+    hub_threshold: 100      # Nodes above this degree are hubs
+    superhub_threshold: 500 # Nodes above this are super hubs
+    max_layer_size: 500     # Maximum nodes per BFS layer
+
+# Path validation settings
+validation:
+  # Which validation rules to enable
+  # rule1: Forward connectivity
+  # rule2: No shortcuts (distant nodes can't directly reach answer)
+  # rule3: No skipping (intermediate nodes are necessary)
+  # rule4: Branch independence
+  enabled_rules:
+    - rule1
+    - rule2
+
+  # Success rate threshold (0.0-1.0)
+  # 0.75 means 75% of validation checks must pass
+  success_threshold: 0.75
+
+  # Search settings
+  search:
+    # Fuzzy matching thresholds (0-100)
+    strict_threshold: 100
+    fuzzy_threshold: 85
+    partial_threshold: 80
+    token_threshold: 70
+
+    # Enable bidirectional search (A→B and B→A)
+    enable_bidirectional: true
+    reverse_weight: 0.9
+
+# Pipeline configuration
+pipeline:
+  # Number of workers for each stage
+  workers:
+    stage1: 25  # Graph sampling (no LLM)
+    stage2: 20  # QA generation (GPT-4o)
+    stage3: 25  # Text blurring (Gemini)
+    stage4: 15  # Answer filtering (GPT-4o)
+    stage5: 25  # Quality evaluation (Gemini)
+
+  # Queue management
+  queue:
+    initial_batch_size: 250   # Initial data load
+    min_buffer_size: 75       # Minimum queue size before refill
+    max_queue_size: 500       # Maximum queue size
+    refill_check_interval: 900 # Seconds between refill checks
+
+  # Dynamic refill strategy
+  refill:
+    enabled: true
+    max_wait_minutes: 15  # Don't refill if queue will take >15min to process
+
+# LLM configuration (model assignments for each stage)
+llm:
+  stage_models:
+    stage2: "gpt_4o"      # QA generation
+    stage3: "gemini"      # Text blurring
+    stage4: "gpt_4o"      # Answer filtering
+    stage5: "gemini"      # Quality evaluation
+
+  # Default LLM parameters
+  defaults:
+    temperature: 0.3
+    max_tokens: 16384
+    max_retries: 5
+
+# Output settings
+output:
+  # Base directory for outputs
+  base_dir: "./output"
+
+  # Whether to use timestamp in directory name
+  use_timestamp: true
+
+  # Save CSV samples for manual inspection
+  save_samples: true
+  sample_size: 10
+
+# Global deduplication
+global_filter:
+  # Enable cross-run deduplication
+  enabled: true
+
+  # Path to global processed items file
+  global_file: "./data/global_processed_items.jsonl"
+
+# Logging
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  file: "pipeline.log"
+  console: true
+
+# Monitoring
+monitoring:
+  # Enable rich progress display
+  enable_progress: true
+
+  # Update interval (seconds)
+  update_interval: 0.5
+
+  # Show endpoint statistics
+  show_endpoint_stats: true

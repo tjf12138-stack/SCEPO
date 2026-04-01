@@ -1,0 +1,26 @@
+[
+  {
+    "title": "Albert Einstein",
+    "information": "{profession=Physicist, birth_year=1879, birthplace=Ulm, nationality=German, field=Theoretical Physics}"
+  },
+  {
+    "title": "Theory of Relativity",
+    "information": "{author=Albert Einstein, publication_year=1915, field=Physics, type=Scientific Theory}"
+  },
+  {
+    "title": "Ulm",
+    "information": "{type=City, country=Germany, region=Baden-Württemberg}"
+  },
+  {
+    "title": "Germany",
+    "information": "{type=Country, continent=Europe, capital=Berlin}"
+  },
+  {
+    "title": "Nobel Prize in Physics",
+    "information": "{awarded_to=Albert Einstein, year=1921, reason=Photoelectric Effect}"
+  },
+  {
+    "title": "Photoelectric Effect",
+    "information": "{discovered_by=Albert Einstein, year=1905, field=Quantum Mechanics}"
+  }
+]
